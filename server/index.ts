@@ -100,21 +100,6 @@ app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 const initPromise = (async () => {
   await registerRoutes(httpServer, app);
 
-  app.use((_req, res) => res.status(404).json({ error: "Not found" }));
-
-  app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-
-    console.error("Internal Server Error:", err);
-
-    if (res.headersSent) {
-      return next(err);
-    }
-
-    return res.status(status).json({ message });
-  });
-
   const isVercel = Boolean(process.env.VERCEL);
   if (process.env.NODE_ENV === "production") {
     // On Vercel, static assets are served by the platform.
@@ -139,6 +124,21 @@ const initPromise = (async () => {
       },
     );
   }
+
+  app.use((_req, res) => res.status(404).json({ error: "Not found" }));
+
+  app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
+    const status = err.status || err.statusCode || 500;
+    const message = err.message || "Internal Server Error";
+
+    console.error("Internal Server Error:", err);
+
+    if (res.headersSent) {
+      return next(err);
+    }
+
+    return res.status(status).json({ message });
+  });
 })();
 
 // For Vercel serverless: wrap app to ensure routes are initialized before handling

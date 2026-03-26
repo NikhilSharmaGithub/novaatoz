@@ -864,7 +864,7 @@ export default function AdminProducts() {
                 </button>
               </div>
 
-              {saveMutation.error && (
+              {Boolean(saveMutation.error) && (
                 <p className="text-sm text-red-500 mt-2" data-testid="product-save-error">
                   {saveMutation.error instanceof Error ? saveMutation.error.message.replace(/^\d+:\s*/, "") : String(saveMutation.error)}
                 </p>
